@@ -2,6 +2,7 @@ namespace AdventureGame;
 
 public interface ICommand
 {
+   public const string INTERACT = "INTERACT";
    public const string USE = "USE";
    public const string LOOK = "LOOK";
    public const string GO = "GO";
