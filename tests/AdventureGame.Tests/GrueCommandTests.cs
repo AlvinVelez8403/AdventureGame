@@ -110,7 +110,7 @@ public class GrueCommandTests
       int drop = take.IndexOf("You drop the Lamp.", StringComparison.Ordinal);
       Assert.True(drop >= 0);
       string afterDrop = take.Substring(drop);
-      Assert.Contains("Items: Brass Token, Lamp", afterDrop);
+      Assert.Contains("Items: Brass Token, Iron Key, Lamp", afterDrop);
       Assert.Contains("You take the Lamp.", afterDrop);
       Assert.DoesNotContain("The room falls dark.", afterDrop);
       Assert.DoesNotContain("A Grue devours you.", afterDrop);
@@ -166,5 +166,47 @@ public class GrueCommandTests
       Assert.DoesNotContain("The room falls dark.", output);
       Assert.DoesNotContain("A Grue devours you.", output);
       Assert.Contains("You leave the dungeon.", output);
+   }
+
+   [Fact]
+   public void Door_UnlockAndRoundTrip_PreserveKeyAndDoorState()
+   {
+      string output = Play(
+         "GO EAST",
+         "OPEN IRON DOOR",
+         "TAKE LAMP",
+         "USE LAMP",
+         "GO NORTH",
+         "TAKE IRON KEY",
+         "GO SOUTH",
+         "OPEN IRON DOOR",
+         "GO EAST",
+         "GO WEST",
+         "LOOK",
+         "QUIT"
+      );
+
+      Assert.Contains("The Iron Door is locked. You need its key.", output);
+      Assert.Contains("You unlock and open the Iron Door.", output);
+      Assert.Contains("You move EAST to Storage.", output);
+      Assert.Contains("You move WEST to Gallery.", output);
+      Assert.Contains("EAST door: Iron Door (open)", output);
+      Assert.Contains("You leave the dungeon.", output);
+   }
+
+   [Fact]
+   public void Open_GruePrecedesLookupButMalformedOpenIsSafe()
+   {
+      string fatalOpen = Play("GO EAST", "GO NORTH", "OPEN IRON DOOR", "QUIT");
+      Assert.Contains("You reach for something in the darkness. Something reaches you first.", fatalOpen);
+      Assert.Contains("A Grue devours you. You have been defeated.", fatalOpen);
+      Assert.DoesNotContain("There is no IRON DOOR to open in Archive.", fatalOpen);
+      Assert.DoesNotContain("You leave the dungeon.", fatalOpen);
+
+      string malformedOpen = Play("GO EAST", "GO NORTH", "OPEN", "GO SOUTH", "QUIT");
+      Assert.Contains("Use OPEN followed by an object name.", malformedOpen);
+      Assert.Contains("You move SOUTH to Gallery.", malformedOpen);
+      Assert.DoesNotContain("A Grue devours you.", malformedOpen);
+      Assert.Contains("You leave the dungeon.", malformedOpen);
    }
 }
